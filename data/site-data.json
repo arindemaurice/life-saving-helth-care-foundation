@@ -1,0 +1,57 @@
+{
+  "activities": [
+    {
+      "id": "act-1",
+      "category": "Maternal Follow-up",
+      "title": "Visiting Mothers Post-Delivery",
+      "description": "Our nursing and midwife team conducts follow-up home visits for mothers who gave birth at our facility to monitor postpartum recovery, offer newborn checks, and support breastfeeding success.",
+      "schedule": "Regular Ongoing Activity",
+      "image": "images/mmertanal.webp",
+      "createdAt": "2026-01-10T08:00:00.000Z"
+    },
+    {
+      "id": "act-2",
+      "category": "Child Immunization",
+      "title": "Vaccinating Young Babies",
+      "description": "Protecting the next generation through routine and free infant vaccination drives. We maintain full cold-chain safety to ensure every child gets key protection on schedule.",
+      "schedule": "Weekly Immunization Drives",
+      "image": "images/immunization.jpg",
+      "createdAt": "2026-01-12T08:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-1",
+      "title": "Free Community Health Camp",
+      "date": "2026-11-28",
+      "location": "Life Saving Medical Center, Wakiso",
+      "description": "Free health checkups, dental screening, general consultations, and child wellness reviews for families across Wakiso District.",
+      "image": "images/banner.jpg",
+      "createdAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "title": "Community health camp student screenings",
+      "category": "Outreach",
+      "image": "images/under tree.jpg",
+      "createdAt": "2026-01-05T08:00:00.000Z"
+    },
+    {
+      "id": "gal-2",
+      "title": "Classroom health consultation sessions",
+      "category": "School Health",
+      "image": "images/check up.jpg",
+      "createdAt": "2026-01-06T08:00:00.000Z"
+    },
+    {
+      "id": "gal-3",
+      "title": "Issuing health assessment feedback forms",
+      "category": "School Health",
+      "image": "images/students form.jpg",
+      "createdAt": "2026-01-07T08:00:00.000Z"
+    }
+  ],
+  "inquiries": []
+}

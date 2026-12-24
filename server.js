@@ -1,0 +1,493 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 8000;
+const ROOT_DIR = __dirname;
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_FILE = path.join(DATA_DIR, 'site-data.json');
+const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const activeTokens = new Set();
+
+const ROHOPAY_API_BASE = 'https://api.rohopay.com/api/v1';
+const ROHOPAY_API_KEY =
+  process.env.ROHOPAY_API_KEY ||
+  'test_bdd497a1f0af242f8b215646b9024a83715e844ef3e7dd940f0293b129e6b2c3';
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.ico': 'image/x-icon',
+};
+
+const DEFAULT_SITE_DATA = {
+  activities: [
+    {
+      id: 'act-1',
+      category: 'Maternal Follow-up',
+      title: 'Visiting Mothers Post-Delivery',
+      description:
+        'Our nursing and midwife team conducts follow-up home visits for mothers who gave birth at our facility to monitor postpartum recovery, offer newborn checks, and support breastfeeding success.',
+      schedule: 'Regular Ongoing Activity',
+      image: 'images/mmertanal.webp',
+      createdAt: '2026-01-10T08:00:00.000Z',
+    },
+    {
+      id: 'act-2',
+      category: 'Child Immunization',
+      title: 'Vaccinating Young Babies',
+      description:
+        'Protecting the next generation through routine and free infant vaccination drives. We maintain full cold-chain safety to ensure every child gets key protection on schedule.',
+      schedule: 'Weekly Immunization Drives',
+      image: 'images/immunization.jpg',
+      createdAt: '2026-01-12T08:00:00.000Z',
+    },
+  ],
+  events: [
+    {
+      id: 'evt-1',
+      title: 'Free Community Health Camp',
+      date: '2026-11-28',
+      location: 'Life Saving Medical Center, Wakiso',
+      description:
+        'Free health checkups, dental screening, general consultations, and child wellness reviews for families across Wakiso District.',
+      image: 'images/banner.jpg',
+      createdAt: '2026-01-15T08:00:00.000Z',
+    },
+  ],
+  gallery: [
+    {
+      id: 'gal-1',
+      title: 'Community health camp student screenings',
+      category: 'Outreach',
+      image: 'images/under tree.jpg',
+      createdAt: '2026-01-05T08:00:00.000Z',
+    },
+    {
+      id: 'gal-2',
+      title: 'Classroom health consultation sessions',
+      category: 'School Health',
+      image: 'images/check up.jpg',
+      createdAt: '2026-01-06T08:00:00.000Z',
+    },
+    {
+      id: 'gal-3',
+      title: 'Issuing health assessment feedback forms',
+      category: 'School Health',
+      image: 'images/students form.jpg',
+      createdAt: '2026-01-07T08:00:00.000Z',
+    },
+  ],
+  inquiries: [],
+};
+
+function ensureStorage() {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(DEFAULT_SITE_DATA, null, 2), 'utf8');
+  }
+}
+
+function readSiteData() {
+  ensureStorage();
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    return {
+      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+      events: Array.isArray(parsed.events) ? parsed.events : [],
+      gallery: Array.isArray(parsed.gallery) ? parsed.gallery : [],
+      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
+    };
+  } catch {
+    return { ...DEFAULT_SITE_DATA };
+  }
+}
+
+function writeSiteData(data) {
+  ensureStorage();
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function saveBase64Image(dataUrl, prefix = 'img') {
+  if (!dataUrl || typeof dataUrl !== 'string') return '';
+  if (!dataUrl.startsWith('data:image/')) {
+    return dataUrl;
+  }
+  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+  if (!match) {
+    throw new Error('Unsupported image format. Please upload PNG, JPG, WEBP, or GIF.');
+  }
+  const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+  const buffer = Buffer.from(match[2], 'base64');
+  if (buffer.length > 5 * 1024 * 1024) {
+    throw new Error('Image is too large (max 5 MB).');
+  }
+  const fileName = `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+  ensureStorage();
+  fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
+  return `uploads/${fileName}`;
+}
+
+function removeUploadedFileIfLocal(imagePath) {
+  if (!imagePath || typeof imagePath !== 'string') return;
+  if (!imagePath.startsWith('uploads/')) return;
+  const target = path.resolve(ROOT_DIR, imagePath);
+  if (target.startsWith(UPLOADS_DIR) && fs.existsSync(target)) {
+    fs.unlink(target, () => {});
+  }
+}
+
+function sendJson(res, statusCode, data) {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(data));
+}
+
+function readRequestBody(req, maxBytes = 8 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('Request payload too large.'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+function isAuthorizedAdmin(req) {
+  const auth = req.headers['authorization'] || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  return Boolean(token && activeTokens.has(token));
+}
+
+async function handleRohoPayProxy(req, res, urlPath) {
+  try {
+    if (req.method === 'POST' && urlPath === '/api/rohopay/collect') {
+      const rawBody = await readRequestBody(req, 1024 * 1024);
+      const idempotencyKey = req.headers['idempotency-key'] || crypto.randomUUID();
+      const upstream = await fetch(`${ROHOPAY_API_BASE}/collect`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${ROHOPAY_API_KEY}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Idempotency-Key': String(idempotencyKey),
+        },
+        body: rawBody,
+      });
+      const text = await upstream.text();
+      res.writeHead(upstream.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(text);
+      return;
+    }
+
+    if (req.method === 'GET' && urlPath.startsWith('/api/rohopay/transactions/')) {
+      const reference = urlPath.slice('/api/rohopay/transactions/'.length);
+      if (!reference) {
+        sendJson(res, 400, { success: false, message: 'Missing transaction reference.' });
+        return;
+      }
+      const upstream = await fetch(
+        `${ROHOPAY_API_BASE}/transactions/${encodeURIComponent(decodeURIComponent(reference))}`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${ROHOPAY_API_KEY}`,
+            'Accept': 'application/json',
+          },
+        }
+      );
+      const text = await upstream.text();
+      res.writeHead(upstream.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(text);
+      return;
+    }
+
+    sendJson(res, 404, { success: false, message: 'Unknown RohoPay proxy endpoint.' });
+  } catch (err) {
+    sendJson(res, 502, { success: false, message: err.message || 'Upstream RohoPay request failed.' });
+  }
+}
+
+async function handleApiRequest(req, res, urlPath) {
+  try {
+    // Public site data
+    if (req.method === 'GET' && urlPath === '/api/site-data') {
+      const data = readSiteData();
+      sendJson(res, 200, {
+        activities: data.activities,
+        events: data.events,
+        gallery: data.gallery,
+      });
+      return;
+    }
+
+    // Public inquiry submission
+    if (req.method === 'POST' && urlPath === '/api/inquiries') {
+      const body = JSON.parse((await readRequestBody(req, 512 * 1024)) || '{}');
+      const name = String(body.name || '').trim();
+      const contact = String(body.contact || '').trim();
+      const subject = String(body.subject || 'General Inquiry').trim();
+      const message = String(body.message || '').trim();
+      if (!name || !contact || !message) {
+        sendJson(res, 400, { success: false, message: 'Name, contact, and message are required.' });
+        return;
+      }
+      const data = readSiteData();
+      const inquiry = {
+        id: 'inq-' + crypto.randomBytes(4).toString('hex'),
+        name,
+        contact,
+        subject,
+        message,
+        status: 'new',
+        createdAt: new Date().toISOString(),
+      };
+      data.inquiries.unshift(inquiry);
+      writeSiteData(data);
+      sendJson(res, 201, { success: true, inquiry });
+      return;
+    }
+
+    // Admin login
+    if (req.method === 'POST' && urlPath === '/api/admin/login') {
+      const body = JSON.parse((await readRequestBody(req, 64 * 1024)) || '{}');
+      if (String(body.password || '') !== ADMIN_PASSWORD) {
+        sendJson(res, 401, { success: false, message: 'Invalid administrator password.' });
+        return;
+      }
+      const token = crypto.randomBytes(24).toString('hex');
+      activeTokens.add(token);
+      sendJson(res, 200, { success: true, token });
+      return;
+    }
+
+    // Protected admin endpoints
+    if (urlPath.startsWith('/api/admin/')) {
+      if (!isAuthorizedAdmin(req)) {
+        sendJson(res, 401, { success: false, message: 'Unauthorized. Please log in.' });
+        return;
+      }
+
+      if (req.method === 'GET' && urlPath === '/api/admin/overview') {
+        sendJson(res, 200, { success: true, data: readSiteData() });
+        return;
+      }
+
+      // Activities
+      if (req.method === 'POST' && urlPath === '/api/admin/activities') {
+        const body = JSON.parse((await readRequestBody(req)) || '{}');
+        const title = String(body.title || '').trim();
+        const description = String(body.description || '').trim();
+        if (!title || !description) {
+          sendJson(res, 400, { success: false, message: 'Title and description are required.' });
+          return;
+        }
+        const image = body.imageData
+          ? saveBase64Image(body.imageData, 'activity')
+          : String(body.image || '').trim();
+        const data = readSiteData();
+        const item = {
+          id: 'act-' + crypto.randomBytes(4).toString('hex'),
+          category: String(body.category || 'Community Care').trim(),
+          title,
+          description,
+          schedule: String(body.schedule || 'Ongoing Activity').trim(),
+          image,
+          createdAt: new Date().toISOString(),
+        };
+        data.activities.unshift(item);
+        writeSiteData(data);
+        sendJson(res, 201, { success: true, item });
+        return;
+      }
+
+      if (req.method === 'DELETE' && urlPath.startsWith('/api/admin/activities/')) {
+        const id = urlPath.slice('/api/admin/activities/'.length);
+        const data = readSiteData();
+        const target = data.activities.find((a) => a.id === id);
+        if (!target) {
+          sendJson(res, 404, { success: false, message: 'Activity not found.' });
+          return;
+        }
+        removeUploadedFileIfLocal(target.image);
+        data.activities = data.activities.filter((a) => a.id !== id);
+        writeSiteData(data);
+        sendJson(res, 200, { success: true });
+        return;
+      }
+
+      // Events
+      if (req.method === 'POST' && urlPath === '/api/admin/events') {
+        const body = JSON.parse((await readRequestBody(req)) || '{}');
+        const title = String(body.title || '').trim();
+        const description = String(body.description || '').trim();
+        if (!title || !description) {
+          sendJson(res, 400, { success: false, message: 'Event title and description are required.' });
+          return;
+        }
+        const image = body.imageData
+          ? saveBase64Image(body.imageData, 'event')
+          : String(body.image || '').trim();
+        const data = readSiteData();
+        const item = {
+          id: 'evt-' + crypto.randomBytes(4).toString('hex'),
+          title,
+          date: String(body.date || '').trim(),
+          location: String(body.location || 'Life Saving Medical Center, Wakiso').trim(),
+          description,
+          image,
+          createdAt: new Date().toISOString(),
+        };
+        data.events.unshift(item);
+        writeSiteData(data);
+        sendJson(res, 201, { success: true, item });
+        return;
+      }
+
+      if (req.method === 'DELETE' && urlPath.startsWith('/api/admin/events/')) {
+        const id = urlPath.slice('/api/admin/events/'.length);
+        const data = readSiteData();
+        const target = data.events.find((e) => e.id === id);
+        if (!target) {
+          sendJson(res, 404, { success: false, message: 'Event not found.' });
+          return;
+        }
+        removeUploadedFileIfLocal(target.image);
+        data.events = data.events.filter((e) => e.id !== id);
+        writeSiteData(data);
+        sendJson(res, 200, { success: true });
+        return;
+      }
+
+      // Gallery
+      if (req.method === 'POST' && urlPath === '/api/admin/gallery') {
+        const body = JSON.parse((await readRequestBody(req)) || '{}');
+        const title = String(body.title || '').trim();
+        if (!title || !body.imageData) {
+          sendJson(res, 400, { success: false, message: 'Photo and caption are required.' });
+          return;
+        }
+        const image = saveBase64Image(body.imageData, 'gallery');
+        const data = readSiteData();
+        const item = {
+          id: 'gal-' + crypto.randomBytes(4).toString('hex'),
+          title,
+          category: String(body.category || 'Gallery').trim(),
+          image,
+          createdAt: new Date().toISOString(),
+        };
+        data.gallery.unshift(item);
+        writeSiteData(data);
+        sendJson(res, 201, { success: true, item });
+        return;
+      }
+
+      if (req.method === 'DELETE' && urlPath.startsWith('/api/admin/gallery/')) {
+        const id = urlPath.slice('/api/admin/gallery/'.length);
+        const data = readSiteData();
+        const target = data.gallery.find((g) => g.id === id);
+        if (!target) {
+          sendJson(res, 404, { success: false, message: 'Photo not found.' });
+          return;
+        }
+        removeUploadedFileIfLocal(target.image);
+        data.gallery = data.gallery.filter((g) => g.id !== id);
+        writeSiteData(data);
+        sendJson(res, 200, { success: true });
+        return;
+      }
+
+      // Inquiries
+      if (req.method === 'PATCH' && urlPath.startsWith('/api/admin/inquiries/')) {
+        const id = urlPath.slice('/api/admin/inquiries/'.length);
+        const body = JSON.parse((await readRequestBody(req, 64 * 1024)) || '{}');
+        const data = readSiteData();
+        const item = data.inquiries.find((i) => i.id === id);
+        if (!item) {
+          sendJson(res, 404, { success: false, message: 'Inquiry not found.' });
+          return;
+        }
+        item.status = String(body.status || 'reviewed');
+        writeSiteData(data);
+        sendJson(res, 200, { success: true, item });
+        return;
+      }
+
+      if (req.method === 'DELETE' && urlPath.startsWith('/api/admin/inquiries/')) {
+        const id = urlPath.slice('/api/admin/inquiries/'.length);
+        const data = readSiteData();
+        data.inquiries = data.inquiries.filter((i) => i.id !== id);
+        writeSiteData(data);
+        sendJson(res, 200, { success: true });
+        return;
+      }
+    }
+
+    sendJson(res, 404, { success: false, message: 'API endpoint not found.' });
+  } catch (err) {
+    sendJson(res, 400, { success: false, message: err.message || 'Invalid request.' });
+  }
+}
+
+function handleStaticFile(req, res, urlPath) {
+  const cleanPath = decodeURIComponent(urlPath.split('?')[0]);
+  const relativePath = cleanPath === '/' ? 'index.html' : cleanPath.replace(/^\/+/, '');
+  const fullPath = path.resolve(ROOT_DIR, relativePath);
+
+  if (!fullPath.startsWith(ROOT_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
+  fs.stat(fullPath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+      return;
+    }
+    const ext = path.extname(fullPath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    fs.createReadStream(fullPath).pipe(res);
+  });
+}
+
+ensureStorage();
+
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath.startsWith('/api/rohopay/')) {
+    handleRohoPayProxy(req, res, urlPath);
+    return;
+  }
+  if (urlPath.startsWith('/api/')) {
+    handleApiRequest(req, res, urlPath);
+    return;
+  }
+  handleStaticFile(req, res, req.url || '/');
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
