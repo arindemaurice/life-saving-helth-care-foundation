@@ -7,6 +7,7 @@
   <title>Donate & Support | Life Saving Medical Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
     
@@ -85,10 +86,6 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <a href="https://wa.me/256782543038" target="_blank" class="bg-teal-600/90 backdrop-blur-md hover:bg-teal-700 text-white px-3 sm:px-4 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium transition shadow-md">
-          <i class="fab fa-whatsapp text-base sm:text-lg"></i>
-          <span class="hidden sm:inline">WhatsApp Us</span>
-        </a>
         <button onclick="toggleMobileMenu()" class="lg:hidden text-teal-700 text-xl sm:text-2xl p-2 focus:outline-none">
           <i id="menuIcon" class="fas fa-bars"></i>
         </button>
@@ -173,61 +170,59 @@
     </div>
   </section>
 
-  <!-- Secure Mobile Money Interactive Modal -->
+  <!-- RohoPay Mobile Money Checkout Modal -->
   <div id="mobileMoneyModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 relative border border-teal-100">
       <button onclick="closeMobileModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold p-1">&times;</button>
       
       <div class="text-center mb-6">
-        <span class="bg-teal-100 text-teal-800 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Secure Gateway</span>
-        <h3 class="text-xl font-bold text-gray-900 mt-2">Mobile Money Checkout</h3>
+        <span class="bg-teal-100 text-teal-800 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Powered by RohoPay</span>
+        <h3 class="text-xl font-bold text-gray-900 mt-2">Mobile Money Donation</h3>
+        <p class="text-xs text-gray-500 mt-1">MTN Mobile Money &amp; Airtel Money</p>
       </div>
 
-      <form id="mmForm" onsubmit="handleMobileCheckout(event)" class="space-y-4">
+      <form id="mmForm" onsubmit="handleRohoPayDonation(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Select Network</label>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="setNetwork('MTN')" id="netMTN" class="p-3 border-2 border-gray-200 rounded-xl text-xs font-bold text-gray-800 hover:border-yellow-500 transition">
-              <i class="fas fa-phone text-yellow-500 mr-1"></i> MTN Mobile
-            </button>
-            <button type="button" onclick="setNetwork('Airtel')" id="netAirtel" class="p-3 border-2 border-gray-200 rounded-xl text-xs font-bold text-gray-800 hover:border-red-500 transition">
-              <i class="fas fa-mobile text-red-500 mr-1"></i> Airtel Money
-            </button>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Quick Select Amount (UGX)</label>
+          <div class="grid grid-cols-4 gap-2 mb-2">
+            <button type="button" onclick="setDonationAmount(10000)" class="py-2 px-1 border border-teal-200 rounded-lg text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">10,000</button>
+            <button type="button" onclick="setDonationAmount(25000)" class="py-2 px-1 border border-teal-200 rounded-lg text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">25,000</button>
+            <button type="button" onclick="setDonationAmount(50000)" class="py-2 px-1 border border-teal-200 rounded-lg text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">50,000</button>
+            <button type="button" onclick="setDonationAmount(100000)" class="py-2 px-1 border border-teal-200 rounded-lg text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">100,000</button>
           </div>
-          <input type="hidden" id="selectedNetwork" required>
+          <input id="donationAmount" type="number" min="500" required placeholder="Or enter amount in UGX (e.g. 10000)" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Your Phone Number</label>
-          <input type="tel" required placeholder="07XXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          <label for="donationPhone" class="block text-xs font-bold text-gray-700 mb-1">Mobile Money Phone Number</label>
+          <input id="donationPhone" type="tel" required placeholder="e.g. 0782543038 or 256782543038" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          <p class="text-[11px] text-gray-400 mt-1">You will receive a Mobile Money prompt on this number to approve. (Sandbox test number: <code class="text-teal-700">256111777771</code>)</p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Donation Amount (UGX)</label>
-          <input type="number" required placeholder="e.g. 10000" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          <label for="donationNote" class="block text-xs font-bold text-gray-700 mb-1">Your Name / Note (Optional)</label>
+          <input id="donationNote" type="text" maxlength="80" placeholder="e.g. Jane Doe - Medical Aid Support" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Mobile Money PIN</label>
-          <input type="password" required maxlength="4" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm tracking-widest text-center font-bold focus:outline-none focus:border-teal-600">
-          <p class="text-[10px] text-gray-400 mt-1 text-center">Your PIN is encrypted and never stored.</p>
-        </div>
+        <div id="mmError" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl px-4 py-3"></div>
 
-        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md">
-          Authorize & Send Contribution
+        <button id="mmSubmitBtn" type="submit" class="w-full bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2">
+          <i class="fas fa-lock"></i>
+          <span>Pay Securely via RohoPay</span>
         </button>
       </form>
 
-      <!-- Success View State -->
+      <!-- Payment Status / Success View State -->
       <div id="mmSuccess" class="hidden text-center py-6">
-        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
-          <i class="fas fa-check"></i>
+        <div id="mmStatusIcon" class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fas fa-spinner fa-spin"></i>
         </div>
-        <h4 class="text-xl font-bold text-gray-900 mb-2">Payment Prompt Sent!</h4>
-        <p class="text-gray-600 text-xs sm:text-sm leading-relaxed mb-6">
-          Please check your phone for the carrier prompt to complete your contribution securely. Thank you for supporting Life Saving Medical Center!
+        <h4 id="mmStatusTitle" class="text-xl font-bold text-gray-900 mb-2">Payment Prompt Sent!</h4>
+        <p id="mmStatusMessage" class="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4">
+          Please approve the Mobile Money prompt on your phone to complete your donation.
         </p>
-        <button onclick="closeMobileModal()" class="bg-teal-700 text-white font-bold px-8 py-3 rounded-xl text-sm transition">
+        <p id="mmReference" class="text-[11px] font-mono text-gray-500 bg-gray-100 rounded-lg px-3 py-2 mb-6 hidden"></p>
+        <button onclick="closeMobileModal()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-8 py-3 rounded-xl text-sm transition">
           Close Window
         </button>
       </div>
@@ -263,6 +258,7 @@
   </a>
 
   <!-- Interactive Scripts -->
+  <script src="rohopay.js"></script>
   <script>
     function toggleMobileMenu() {
       const menu = document.getElementById('mobileMenu');
@@ -277,39 +273,97 @@
       document.getElementById('mobileMoneyModal').classList.remove('hidden');
       document.getElementById('mmForm').classList.remove('hidden');
       document.getElementById('mmSuccess').classList.add('hidden');
+      document.getElementById('mmError').classList.add('hidden');
       document.getElementById('mmForm').reset();
-      document.getElementById('netMTN').classList.remove('border-yellow-500', 'bg-yellow-50');
-      document.getElementById('netAirtel').classList.remove('border-red-500', 'bg-red-50');
-      document.getElementById('selectedNetwork').value = '';
+      const btn = document.getElementById('mmSubmitBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-lock"></i><span>Pay Securely via RohoPay</span>';
     }
 
     function closeMobileModal() {
       document.getElementById('mobileMoneyModal').classList.add('hidden');
     }
 
-    function setNetwork(network) {
-      document.getElementById('selectedNetwork').value = network;
-      const netMTN = document.getElementById('netMTN');
-      const netAirtel = document.getElementById('netAirtel');
+    function setDonationAmount(amount) {
+      document.getElementById('donationAmount').value = amount;
+    }
 
-      if (network === 'MTN') {
-        netMTN.classList.add('border-yellow-500', 'bg-yellow-50');
-        netAirtel.classList.remove('border-red-500', 'bg-red-50');
+    function setModalStatus(state, title, message, reference) {
+      const iconWrap = document.getElementById('mmStatusIcon');
+      const titleEl = document.getElementById('mmStatusTitle');
+      const msgEl = document.getElementById('mmStatusMessage');
+      const refEl = document.getElementById('mmReference');
+
+      if (state === 'success') {
+        iconWrap.className = 'w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-check"></i>';
+      } else if (state === 'failed') {
+        iconWrap.className = 'w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-times"></i>';
       } else {
-        netAirtel.classList.add('border-red-500', 'bg-red-50');
-        netMTN.classList.remove('border-yellow-500', 'bg-yellow-50');
+        iconWrap.className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      if (reference) {
+        refEl.textContent = `Reference: ${reference}`;
+        refEl.classList.remove('hidden');
+      } else {
+        refEl.classList.add('hidden');
       }
     }
 
-    function handleMobileCheckout(e) {
+    async function handleRohoPayDonation(e) {
       e.preventDefault();
-      const network = document.getElementById('selectedNetwork').value;
-      if (!network) {
-        alert('Please select your mobile network (MTN or Airtel)');
-        return;
+      const errorBox = document.getElementById('mmError');
+      const submitBtn = document.getElementById('mmSubmitBtn');
+      const phone = document.getElementById('donationPhone').value.trim();
+      const amount = document.getElementById('donationAmount').value.trim();
+      const note = document.getElementById('donationNote').value.trim();
+
+      errorBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Sending Prompt...</span>';
+
+      try {
+        const description = note ? `Donation: ${note}` : 'Donation to Life Saving Health Care Foundation';
+        const tx = await rohopayCollect({ phone, amount, description });
+
+        document.getElementById('mmForm').classList.add('hidden');
+        document.getElementById('mmSuccess').classList.remove('hidden');
+
+        const status = String(tx.status || '').toLowerCase();
+        if (status === 'successful' || status === 'success' || status === 'completed') {
+          setModalStatus('success', 'Donation Received!', 'Thank you for supporting Life Saving Medical Center.', tx.reference);
+          return;
+        }
+
+        setModalStatus(
+          'pending',
+          'Payment Prompt Sent!',
+          'Please check your phone for the Mobile Money prompt and enter your PIN on your device to complete the donation.',
+          tx.reference
+        );
+
+        if (tx.reference) {
+          const finalTx = await rohopayPollTransaction(tx.reference).catch(() => null);
+          if (finalTx) {
+            const finalStatus = String(finalTx.status || '').toLowerCase();
+            if (finalStatus === 'successful' || finalStatus === 'success' || finalStatus === 'completed') {
+              setModalStatus('success', 'Donation Confirmed!', 'Thank you! Your contribution to Life Saving Medical Center was successful.', finalTx.reference || tx.reference);
+            } else if (finalStatus === 'failed' || finalStatus === 'cancelled') {
+              setModalStatus('failed', 'Payment Not Completed', 'The transaction was cancelled or failed. Please try again.', finalTx.reference || tx.reference);
+            }
+          }
+        }
+      } catch (err) {
+        errorBox.textContent = err.message || 'Unable to initiate payment. Please try again.';
+        errorBox.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-lock"></i><span>Pay Securely via RohoPay</span>';
       }
-      document.getElementById('mmForm').classList.add('hidden');
-      document.getElementById('mmSuccess').classList.remove('hidden');
     }
 
     // Show/Hide Back to Top Button on scroll
@@ -344,5 +398,6 @@
     setInterval(updateCountdown, 1000);
     updateCountdown();
   </script>
+  <script src="site.js"></script>
 </body>
 </html>
