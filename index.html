@@ -7,6 +7,7 @@
   <title>Life Saving Healthcare Foundation | 24/7 Healthcare Wakiso</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
     .hero {
@@ -94,10 +95,6 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <a href="https://wa.me/256782543038" target="_blank" class="bg-teal-600/90 backdrop-blur-md hover:bg-teal-700 text-white px-3 sm:px-4 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium transition shadow-md">
-          <i class="fab fa-whatsapp text-base sm:text-lg"></i>
-          <span class="hidden sm:inline">WhatsApp Us</span>
-        </a>
         <button onclick="toggleMobileMenu()" class="lg:hidden text-teal-700 text-xl sm:text-2xl p-2 focus:outline-none">
           <i id="menuIcon" class="fas fa-bars"></i>
         </button>
@@ -183,88 +180,194 @@
     </div>
   </section>
 
-  <!-- Services Section -->
+  <!-- Quick Access & Featured Care Strip (Phone UI Inspired) -->
+  <section class="py-10 sm:py-12 px-4 bg-[#f3f8f8] border-b border-teal-100/80">
+    <div class="max-w-7xl mx-auto space-y-8 reveal-up">
+      <div class="grid lg:grid-cols-12 gap-6 items-center">
+        <!-- Dark Teal Feature Card -->
+        <a href="#online" class="teal-feature-card lg:col-span-5 rounded-3xl p-6 sm:p-7 text-white flex items-center justify-between gap-4 group">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-200 mb-1.5">
+              <i class="fas fa-stethoscope"></i> 24/7 Medical Care
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold leading-snug">Talk to a Specialist</h2>
+            <p class="text-xs sm:text-sm text-teal-100/90 mt-1">Free online consultation or visit our Wakiso clinic</p>
+          </div>
+          <span class="circle-arrow-btn">
+            <i class="fas fa-arrow-right text-sm"></i>
+          </span>
+        </a>
+
+        <!-- Quick Access 4-Tile Bar -->
+        <div class="lg:col-span-7">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-teal-950">Quick Access</h3>
+            <span class="text-[11px] font-medium text-teal-700">Tap to open</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 sm:gap-4">
+            <a href="#online" class="quick-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-2">
+              <div class="quick-tile-icon w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-800 leading-tight">Book Visit</span>
+            </a>
+            <a href="insurance.html" class="quick-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-2">
+              <div class="quick-tile-icon w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg">
+                <i class="fas fa-shield-alt"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-800 leading-tight">Insurance</span>
+            </a>
+            <a href="donate.html" class="quick-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-2">
+              <div class="quick-tile-icon w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg">
+                <i class="fas fa-hand-holding-heart"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-800 leading-tight">Donate</span>
+            </a>
+            <a href="blog.html" class="quick-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center gap-2">
+              <div class="quick-tile-icon w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg">
+                <i class="fas fa-images"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-800 leading-tight">Events &amp; Blog</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section (Bento Photo Cards) -->
   <section id="services" class="py-16 sm:py-20 bg-white px-4">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-12">
-        <h2 class="text-3xl sm:text-4xl font-bold text-teal-800 mb-3">Our Medical Services</h2>
+        <span class="inline-block bg-teal-50 text-teal-800 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">Find the Right Treatment</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-teal-950 mb-3">Our Medical Services</h2>
         <p class="text-sm sm:text-base text-gray-600">Comprehensive care by experienced and fully qualified medical professionals</p>
       </div>
       
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">🩺</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">General Consultation</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Expert diagnosis and treatment for common and complex health issues.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/consultation.jpg', 'General Consultation — Expert diagnosis and treatment')">
+          <img src="images/consultation.jpg" alt="Doctor with client during consultation" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Outpatient</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">General Consultation</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Expert diagnosis &amp; treatment</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/consultation.jpg" alt="Doctor with client during consultation" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">🦷</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Dental Care</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Professional dental services including cleaning and extractions.</p>
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/dental.webp', 'Dental Care — Cleaning, fillings & extractions')">
+          <img src="images/dental.webp" alt="Dental Care Scene" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Oral Health</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Dental Care</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Cleaning &amp; painless extractions</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/dental.webp" alt="Dental Care Scene" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">🧪</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Laboratory Tests</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Fast and accurate lab investigations with modern equipment.</p>
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/lab test.png', 'Laboratory Tests — Fast, accurate diagnostics')">
+          <img src="images/lab test.png" alt="Laboratory Scene" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Diagnostics</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Laboratory Tests</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Fast &amp; accurate lab investigations</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/lab test.png" alt="Laboratory Scene" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
+        <a href="insurance.html" class="teal-feature-card rounded-3xl h-64 sm:h-72 p-6 text-white flex flex-col justify-between group">
           <div>
-            <div class="text-4xl sm:text-5xl mb-4">🤝</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Community Health Insurance</h3>
-            <p class="text-gray-700 text-xs sm:text-sm">We offer a community insurance service where one pays <strong>UGX 2,000 per month</strong> to access medical care anytime.</p>
+            <span class="inline-block bg-white/15 text-teal-100 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Micro-Insurance</span>
+            <h3 class="text-xl font-bold mt-3 mb-2">Community Health Insurance</h3>
+            <p class="text-teal-100/90 text-xs sm:text-sm leading-relaxed">Pay only <strong>UGX 2,000/month</strong> for 24/7 outpatient medical access.</p>
           </div>
-          <a href="insurance.html" class="mt-4 inline-block bg-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider self-center hover:bg-teal-700 transition">For more details</a>
+          <div class="flex items-center justify-between pt-3 border-t border-white/15">
+            <span class="text-xs font-bold text-teal-200">Enroll or Pay Now</span>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
+          </div>
+        </a>
+
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/immunization.jpg', 'Immunisation Services — Routine infant & adult vaccines')">
+          <img src="images/immunization.jpg" alt="Immunisation Services" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Prevention</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Immunisation Services</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Infant, child &amp; adult vaccines</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
+          </div>
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">💉</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Immunisation Services</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Routine infant, child, and adult vaccines to secure immunity protection.</p>
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/mmertanal.webp', 'Maternal & Child Health — Pediatric wellness care')">
+          <img src="images/mmertanal.webp" alt="Maternal Child Health Services" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Family Care</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Maternal &amp; Child Health</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Pediatric checks &amp; safety monitoring</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/immunization.jpg" alt="Immunisation Services" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">👶</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Maternal & Child Health</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Dedicated pediatric checking, childhood safety monitoring, and wellness care.</p>
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/antenental care.webp', 'Antenatal & Maternity — Pregnancy screening & delivery')">
+          <img src="images/antenental care.webp" alt="Antenatal Care and Maternity Services" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Maternity</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Antenatal &amp; Maternity</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Pregnancy care &amp; safe delivery</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/mmertanal.webp" alt="Maternal Child Health Services" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">🤰</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Antenatal & Maternity</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Comprehensive pregnancy screening guides, checks, and maternal tracking updates.</p>
+        <div class="bento-photo-card h-64 sm:h-72 cursor-pointer" onclick="openLightbox('images/specialist.png', 'Specialist Services — Advanced diagnostics & targeted care')">
+          <img src="images/specialist.png" alt="Specialist Services" class="w-full h-full object-cover">
+          <div class="bento-gradient"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3 text-white">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Specialists</span>
+              <h3 class="text-base sm:text-lg font-bold leading-tight">Specialist Services</h3>
+              <p class="text-[11px] text-teal-100/90 mt-1 line-clamp-2">Targeted medical reviews</p>
+            </div>
+            <span class="circle-arrow-btn"><i class="fas fa-arrow-right text-xs"></i></span>
           </div>
-          <img src="images/antenental care.webp" alt="Antenatal Care and Maternity Services" class="w-full h-32 rounded-xl object-cover mt-2">
-        </div>
-
-        <div class="card bg-teal-50 border border-teal-200 rounded-3xl p-6 text-center flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="text-4xl sm:text-5xl mb-4">⭐</div>
-            <h3 class="text-lg sm:text-xl font-semibold text-teal-900 mb-3">Specialist Services</h3>
-            <p class="text-gray-700 text-xs sm:text-sm mb-4">Advanced specialized medicine reviews, diagnostics, and targeted treatments.</p>
-          </div>
-          <img src="images/specialist.png" alt="Specialist Services" class="w-full h-32 rounded-xl object-cover mt-2">
         </div>
 
       </div>
+    </div>
+  </section>
+
+  <!-- Live Community Feed & Upcoming Events (Synced with Admin Portal) -->
+  <section class="py-16 sm:py-20 bg-[#f3f8f8] border-t border-teal-100 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="inline-block bg-teal-100 text-teal-800 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">Live Foundation Feed</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-teal-950">Upcoming Events &amp; Community Impact</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Latest outreach activities, health camps, and gallery highlights from Wakiso.</p>
+        </div>
+        <a href="blog.html" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-950 bg-white border border-teal-200 px-4 py-2.5 rounded-xl shadow-sm transition self-start sm:self-auto">
+          <span>View Full Blog &amp; Gallery</span>
+          <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div id="homeLiveFeed" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </div>
   </section>
 
@@ -321,9 +424,21 @@
             </div>
           </div>
         </div>
-        <div>
-          <p class="text-base sm:text-lg mb-6">We have a team of fully qualified doctors and nurses ready to serve you 24/7.</p>
-          <a href="https://wa.me/256782543038" target="_blank" class="block text-center bg-white text-teal-700 font-semibold py-4 rounded-2xl hover:bg-green-500 hover:text-white hover:shadow-lg transition-all text-sm sm:text-base">
+        <div class="space-y-4">
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/15">
+            <h3 class="font-bold text-base sm:text-lg mb-3">Send Us an Inquiry</h3>
+            <form id="inquiryForm" onsubmit="submitInquiry(event)" class="space-y-3 text-gray-900">
+              <input id="inqName" type="text" required placeholder="Your Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-sm focus:outline-none">
+              <input id="inqContact" type="text" required placeholder="Phone or Email" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-sm focus:outline-none">
+              <input id="inqSubject" type="text" placeholder="Subject (e.g. Appointment, Insurance)" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-sm focus:outline-none">
+              <textarea id="inqMessage" rows="3" required placeholder="How can we help you?" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-sm focus:outline-none"></textarea>
+              <div id="inqFeedback" class="hidden text-xs font-medium rounded-xl px-3 py-2"></div>
+              <button type="submit" class="w-full bg-teal-500 hover:bg-teal-400 text-teal-950 font-bold py-3 rounded-xl text-sm transition shadow">
+                Submit Inquiry
+              </button>
+            </form>
+          </div>
+          <a href="https://wa.me/256782543038" target="_blank" class="block text-center bg-white text-teal-700 font-semibold py-3.5 rounded-2xl hover:bg-green-500 hover:text-white hover:shadow-lg transition-all text-sm sm:text-base">
             Message us on WhatsApp
           </a>
         </div>
@@ -344,6 +459,7 @@
         <a href="donate.html" class="hover:text-teal-400 transition flex items-center gap-2"><i class="fas fa-chevron-right text-[10px] text-teal-500"></i> Donate</a>
         <a href="index.html#online" class="hover:text-teal-400 transition flex items-center gap-2"><i class="fas fa-chevron-right text-[10px] text-teal-500"></i> Online Consultation</a>
         <a href="index.html#contact" class="hover:text-teal-400 transition flex items-center gap-2"><i class="fas fa-chevron-right text-[10px] text-teal-500"></i> Contact</a>
+        <a href="admin.html" class="hover:text-teal-400 transition flex items-center gap-2"><i class="fas fa-chevron-right text-[10px] text-teal-500"></i> Admin Portal</a>
       </div>
     </div>
   </section>
@@ -359,7 +475,97 @@
   </a>
 
   <!-- Interactive Scripts -->
+  <script src="site.js"></script>
   <script>
+    async function loadHomeFeed() {
+      const container = document.getElementById('homeLiveFeed');
+      if (!container) return;
+      try {
+        const res = await fetch('/api/site-data');
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = [
+          ...(data.events || []).map((e) => ({
+            badge: e.date || 'Upcoming Event',
+            badgeClass: 'bg-rose-100 text-rose-800',
+            title: e.title,
+            subtitle: e.description,
+            image: e.image || 'images/banner.jpg',
+          })),
+          ...(data.activities || []).map((a) => ({
+            badge: a.category || 'Activity',
+            badgeClass: 'bg-teal-100 text-teal-800',
+            title: a.title,
+            subtitle: a.description,
+            image: a.image || 'images/under tree.jpg',
+          })),
+          ...(data.gallery || []).map((g) => ({
+            badge: g.category || 'Gallery',
+            badgeClass: 'bg-sky-100 text-sky-800',
+            title: g.title,
+            subtitle: 'Community outreach photo highlight',
+            image: g.image,
+          })),
+        ].slice(0, 3);
+
+        container.innerHTML = items.length
+          ? items
+              .map(
+                (item) => `
+            <div class="photo-card bg-white rounded-3xl border border-teal-100 overflow-hidden shadow-sm flex flex-col justify-between">
+              <div class="photo-frame h-48 cursor-pointer" onclick="openLightbox('${escapeHtml(item.image)}', '${escapeHtml(item.title)}')">
+                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">
+                <div class="photo-overlay"></div>
+                <span class="photo-zoom-badge"><i class="fas fa-expand"></i></span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${item.badgeClass}">${escapeHtml(item.badge)}</span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-2 mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 line-clamp-2">${escapeHtml(item.subtitle)}</p>
+                </div>
+              </div>
+            </div>`
+              )
+              .join('')
+          : '';
+      } catch {
+        // Fallback silently if backend is offline
+      }
+    }
+
+    loadHomeFeed();
+
+    async function submitInquiry(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('inqFeedback');
+      feedback.classList.add('hidden');
+      try {
+        const res = await fetch('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('inqName').value,
+            contact: document.getElementById('inqContact').value,
+            subject: document.getElementById('inqSubject').value || 'General Inquiry',
+            message: document.getElementById('inqMessage').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Could not send inquiry.');
+        }
+        e.target.reset();
+        feedback.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-100 text-emerald-900';
+        feedback.textContent = 'Thank you! Your inquiry has been received by our team.';
+        feedback.classList.remove('hidden');
+      } catch (err) {
+        feedback.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-rose-100 text-rose-900';
+        feedback.textContent = err.message;
+        feedback.classList.remove('hidden');
+      }
+    }
+
     function toggleMobileMenu() {
       const menu = document.getElementById('mobileMenu');
       const icon = document.getElementById('menuIcon');
