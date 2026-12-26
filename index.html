@@ -144,7 +144,7 @@
   <!-- Hero Section -->
   <section id="home" class="hero min-h-screen flex items-center text-white py-20 px-4">
     <div class="max-w-4xl mx-auto text-center">
-      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">Compassionate Care,<br>Life-Saving Solutions</h1>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">Compassionate Care,<br><span class="font-calligraphy text-teal-200">Life-Saving</span> Solutions</h1>
       <p class="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 font-light text-gray-100">24/7 Quality Healthcare with Specialist doctors and nurses</p>
       
       <div class="flex flex-wrap justify-center gap-3 sm:gap-6 text-xs sm:text-sm mb-10">
@@ -363,16 +363,93 @@
         <h2 class="text-3xl sm:text-4xl font-bold text-teal-800 mb-4">Online Medical Consultation</h2>
         <p class="text-base sm:text-xl text-gray-600 mb-6">Consult with our qualified doctors from the comfort of your home via WhatsApp video/voice call.</p>
         
-        <div class="text-4xl sm:text-6xl font-bold text-teal-700 mb-2">Free Online Consultation</div>
-        <p class="text-gray-600 text-lg sm:text-xl mb-8">With Specialist doctors.</p>
-        
-        <a href="https://wa.me/256782543038" target="_blank" class="inline-flex items-center gap-3 bg-teal-600 hover:bg-teal-700 text-white text-lg sm:text-xl font-semibold px-8 sm:px-12 py-4 sm:py-6 rounded-2xl transition shadow-md">
-          <i class="fab fa-whatsapp text-3xl sm:text-4xl"></i>
-          Book Now via WhatsApp
-        </a>
+        <div class="text-4xl sm:text-6xl font-bold text-teal-800 mb-2 font-display">
+          <span class="font-calligraphy text-teal-600">Free</span> Online Consultation
+        </div>
+        <p class="text-gray-600 text-lg sm:text-xl mb-8">With Specialist doctors — or book a priority clinic visit &amp; support our mission.</p>
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
+          <a href="https://wa.me/256782543038" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-teal-600 hover:bg-teal-700 text-white text-base sm:text-lg font-semibold px-7 py-4 rounded-2xl transition shadow-md">
+            <i class="fab fa-whatsapp text-2xl"></i>
+            <span>Consult Free (WhatsApp)</span>
+          </a>
+
+          <button type="button" onclick="openBookPayModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-teal-900 hover:bg-teal-950 text-white text-base sm:text-lg font-semibold px-7 py-4 rounded-2xl transition shadow-md">
+            <i class="fas fa-calendar-check text-xl text-teal-300"></i>
+            <span>Book Now &amp; Pay</span>
+          </button>
+
+          <a href="donate.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-base sm:text-lg font-semibold px-7 py-4 rounded-2xl transition shadow-sm">
+            <i class="fas fa-hand-holding-heart text-xl text-teal-700"></i>
+            <span>Donate via RohoPay</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- Book Now & Pay Modal (RohoPay) -->
+  <div id="bookPayModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 relative border border-teal-100">
+      <button onclick="closeBookPayModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold p-1">&times;</button>
+
+      <div class="text-center mb-5">
+        <span class="bg-teal-100 text-teal-800 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Powered by RohoPay</span>
+        <h3 class="text-xl font-bold text-gray-900 mt-2 font-display">Book Appointment &amp; Pay</h3>
+        <p class="text-xs text-gray-500 mt-1">Reserve your clinic or specialist visit via Mobile Money</p>
+      </div>
+
+      <form id="bookPayForm" onsubmit="handleBookPaySubmit(event)" class="space-y-3.5">
+        <div>
+          <label for="bookService" class="block text-xs font-bold text-gray-700 mb-1">Select Service</label>
+          <select id="bookService" onchange="updateBookAmount()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+            <option value="20000" data-label="General Consultation">General Consultation — UGX 20,000</option>
+            <option value="50000" data-label="Specialist Review">Specialist Review — UGX 50,000</option>
+            <option value="30000" data-label="Dental Care">Dental Care — UGX 30,000</option>
+            <option value="25000" data-label="Laboratory Checkup">Laboratory Checkup — UGX 25,000</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="bookName" class="block text-xs font-bold text-gray-700 mb-1">Patient Name</label>
+            <input id="bookName" type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          </div>
+          <div>
+            <label for="bookDate" class="block text-xs font-bold text-gray-700 mb-1">Preferred Date</label>
+            <input id="bookDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          </div>
+        </div>
+
+        <div>
+          <label for="bookPhone" class="block text-xs font-bold text-gray-700 mb-1">Mobile Money Phone Number</label>
+          <input id="bookPhone" type="tel" required placeholder="e.g. 0782543038 or 256782543038" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-teal-600">
+          <p class="text-[11px] text-gray-400 mt-1">Sandbox test number: <code class="text-teal-700">256111777771</code></p>
+        </div>
+
+        <div id="bookPayError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-4 py-2.5"></div>
+
+        <button id="bookPaySubmitBtn" type="submit" class="w-full bg-teal-900 hover:bg-teal-950 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2">
+          <i class="fas fa-lock"></i>
+          <span id="bookPaySubmitText">Pay UGX 20,000 &amp; Book</span>
+        </button>
+      </form>
+
+      <div id="bookPaySuccess" class="hidden text-center py-6">
+        <div id="bookPayIcon" class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fas fa-spinner fa-spin"></i>
+        </div>
+        <h4 id="bookPayTitle" class="text-xl font-bold text-gray-900 mb-2">Payment Prompt Sent!</h4>
+        <p id="bookPayMessage" class="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4">
+          Please approve the Mobile Money prompt on your phone to confirm your booking.
+        </p>
+        <p id="bookPayRef" class="text-[11px] font-mono text-gray-500 bg-gray-100 rounded-lg px-3 py-2 mb-5 hidden"></p>
+        <button onclick="closeBookPayModal()" class="bg-teal-900 text-white font-bold px-8 py-3 rounded-xl text-sm transition">
+          Close Window
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Contact Section -->
   <section id="contact" class="py-16 sm:py-20 bg-teal-900 text-white px-4">
@@ -460,8 +537,108 @@
   </a>
 
   <!-- Interactive Scripts -->
+  <script src="rohopay.js"></script>
   <script src="site.js"></script>
   <script>
+    function openBookPayModal() {
+      document.getElementById('bookPayModal').classList.remove('hidden');
+      document.getElementById('bookPayForm').classList.remove('hidden');
+      document.getElementById('bookPaySuccess').classList.add('hidden');
+      document.getElementById('bookPayError').classList.add('hidden');
+      document.getElementById('bookPayForm').reset();
+      updateBookAmount();
+      document.getElementById('bookPaySubmitBtn').disabled = false;
+    }
+
+    function closeBookPayModal() {
+      document.getElementById('bookPayModal').classList.add('hidden');
+    }
+
+    function updateBookAmount() {
+      const sel = document.getElementById('bookService');
+      const amt = Number(sel.value || 20000);
+      document.getElementById('bookPaySubmitText').textContent = `Pay UGX ${amt.toLocaleString()} & Book`;
+    }
+
+    function setBookPayStatus(state, title, message, reference) {
+      const iconWrap = document.getElementById('bookPayIcon');
+      if (state === 'success') {
+        iconWrap.className = 'w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-check"></i>';
+      } else if (state === 'failed') {
+        iconWrap.className = 'w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-times"></i>';
+      } else {
+        iconWrap.className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4';
+        iconWrap.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      }
+      document.getElementById('bookPayTitle').textContent = title;
+      document.getElementById('bookPayMessage').textContent = message;
+      const refEl = document.getElementById('bookPayRef');
+      if (reference) {
+        refEl.textContent = `Reference: ${reference}`;
+        refEl.classList.remove('hidden');
+      } else {
+        refEl.classList.add('hidden');
+      }
+    }
+
+    async function handleBookPaySubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('bookPayError');
+      const btn = document.getElementById('bookPaySubmitBtn');
+      const sel = document.getElementById('bookService');
+      const serviceLabel = sel.options[sel.selectedIndex].dataset.label || 'Appointment';
+      const amount = Number(sel.value || 20000);
+      const name = document.getElementById('bookName').value.trim();
+      const date = document.getElementById('bookDate').value;
+      const phone = document.getElementById('bookPhone').value.trim();
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      document.getElementById('bookPaySubmitText').textContent = 'Sending Prompt...';
+
+      try {
+        const tx = await rohopayCollect({
+          phone,
+          amount,
+          description: `Booking: ${serviceLabel} (${date}) - ${name}`,
+        });
+
+        document.getElementById('bookPayForm').classList.add('hidden');
+        document.getElementById('bookPaySuccess').classList.remove('hidden');
+
+        const status = String(tx.status || '').toLowerCase();
+        if (status === 'successful' || status === 'success' || status === 'completed') {
+          setBookPayStatus('success', 'Booking Confirmed!', `Thank you, ${name}. Your ${serviceLabel} on ${date} is booked and paid.`, tx.reference);
+          return;
+        }
+
+        setBookPayStatus(
+          'pending',
+          'Payment Prompt Sent!',
+          'Please approve the Mobile Money prompt on your phone to confirm your booking.',
+          tx.reference
+        );
+
+        if (tx.reference) {
+          const finalTx = await rohopayPollTransaction(tx.reference).catch(() => null);
+          if (finalTx) {
+            const finalStatus = String(finalTx.status || '').toLowerCase();
+            if (finalStatus === 'successful' || finalStatus === 'success' || finalStatus === 'completed') {
+              setBookPayStatus('success', 'Booking Confirmed!', `Thank you, ${name}. Your ${serviceLabel} on ${date} is booked and paid.`, finalTx.reference || tx.reference);
+            } else if (finalStatus === 'failed' || finalStatus === 'cancelled') {
+              setBookPayStatus('failed', 'Payment Not Completed', 'The transaction was cancelled or failed. Please try again.', finalTx.reference || tx.reference);
+            }
+          }
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'Unable to initiate booking payment.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        updateBookAmount();
+      }
+    }
     async function loadHomeFeed() {
       const container = document.getElementById('homeLiveFeed');
       if (!container) return;
