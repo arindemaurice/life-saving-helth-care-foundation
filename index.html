@@ -110,33 +110,63 @@
     </div>
   </nav>
 
-  <!-- Auto Health Camp Pop-up Announcement Modal -->
-  <div id="campModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-5 sm:p-8 relative border border-teal-100 text-center max-h-[90vh] overflow-y-auto">
-      <button onclick="closeCampModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold p-1 z-10">&times;</button>
-      
-      <!-- Event Flyer Image (banner.jpg) -->
-      <div class="w-full h-48 sm:h-64 mb-4 overflow-hidden rounded-2xl shadow-md border border-teal-100 bg-gray-100">
-        <img src="images/banner.jpg" alt="Health Camp Banner" class="w-full h-full object-cover">
-      </div>
+  <!-- Auto Health Camp Pop-up Announcement Modal (Auto-closes in 5s, No Scroll) -->
+  <div id="campModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm transition-opacity duration-300">
+    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl p-4 sm:p-6 relative border border-teal-100">
+      <button onclick="closeCampModal()" aria-label="Close announcement" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-gray-600 text-xl font-bold flex items-center justify-center z-10">&times;</button>
 
-      <span class="bg-rose-100 text-rose-800 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Announcement</span>
-      <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mt-2 mb-2">Free Health Camp!</h3>
-      <p class="text-gray-600 text-xs sm:text-sm md:text-base leading-relaxed mb-4 sm:mb-6">
-        Life Saving Medical Center is offering completely free health checkups, dental screening, general consultations, and child wellness reviews ending on <strong>November 28th</strong>.
-      </p>
-      
-      <div class="bg-rose-50 border border-rose-100 p-3 rounded-2xl mb-6 text-rose-900 font-mono font-bold text-xs sm:text-sm" id="modalTimer">
-        Time Remaining: Loading...
-      </div>
+      <div class="grid md:grid-cols-2 gap-4 sm:gap-6 items-center">
+        <!-- Full Uncropped Flyer Image -->
+        <div class="w-full rounded-2xl overflow-hidden border border-teal-100 bg-slate-50">
+          <img src="images/banner.jpg" alt="Free Health Camp Flyer" class="w-full h-auto max-h-64 md:max-h-80 object-contain mx-auto">
+        </div>
 
-      <div class="flex flex-col sm:flex-row gap-3">
-        <a href="blog.html" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm transition">
-          View Details on Blog
-        </a>
-        <button onclick="closeCampModal()" class="px-5 py-2.5 sm:py-3 rounded-xl text-gray-500 hover:bg-gray-100 font-medium text-xs sm:text-sm transition">
-          Dismiss
-        </button>
+        <!-- Details, Live Time/Calendar & Google Maps Location -->
+        <div class="text-left space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pr-6">
+            <span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Free Health Camp</span>
+            <span id="campAutoCloseBadge" class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Closing in 5s</span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-bold text-teal-950 font-display leading-tight">Free Community Health Camp!</h3>
+          <p class="text-gray-600 text-xs sm:text-sm leading-relaxed">
+            Free health checkups, dental screening, general consultations, and child wellness reviews at Life Saving Medical Center.
+          </p>
+
+          <!-- Live Calendar & Clock -->
+          <div class="bg-teal-50 border border-teal-100 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-teal-900 text-white flex items-center justify-center shrink-0">
+              <i class="fas fa-calendar-day text-sm"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="liveModalCalendar" class="text-xs font-bold text-teal-950 truncate">Loading date...</div>
+              <div id="liveModalClock" class="text-xs font-mono font-semibold text-teal-700">--:--:--</div>
+            </div>
+          </div>
+
+          <!-- Google Maps Location -->
+          <a href="https://maps.app.goo.gl/6X6EkQmKwfQCtRVV7?g_st=aw" target="_blank" class="bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-2xl p-3 flex items-center justify-between gap-3 transition group">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fas fa-map-marker-alt text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">Kisimbiri Central, Wakiso</div>
+                <div class="text-[11px] text-teal-700 font-medium">Open Location in Google Maps</div>
+              </div>
+            </div>
+            <i class="fas fa-external-link-alt text-xs text-slate-400 group-hover:text-teal-700 shrink-0"></i>
+          </a>
+
+          <div class="flex gap-2.5 pt-1">
+            <a href="blog.html" class="flex-1 text-center bg-teal-900 hover:bg-teal-950 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition">
+              View Details
+            </a>
+            <button onclick="closeCampModal()" class="px-4 py-2.5 rounded-xl text-gray-600 hover:bg-gray-100 font-medium text-xs transition">
+              Dismiss
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -737,8 +767,49 @@
     }
 
     function closeCampModal() {
-      document.getElementById('campModal').classList.add('hidden');
+      const modal = document.getElementById('campModal');
+      if (modal) modal.classList.add('hidden');
+      clearInterval(window.__campAutoTimer);
     }
+
+    function updateLiveModalClock() {
+      const now = new Date();
+      const calEl = document.getElementById('liveModalCalendar');
+      const clkEl = document.getElementById('liveModalClock');
+      if (calEl) {
+        calEl.textContent = now.toLocaleDateString(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        });
+      }
+      if (clkEl) {
+        clkEl.textContent = now.toLocaleTimeString(undefined, {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      }
+    }
+
+    updateLiveModalClock();
+    setInterval(updateLiveModalClock, 1000);
+
+    // Auto-close announcement popup after 5 seconds
+    (function startCampAutoClose() {
+      let remaining = 5;
+      const badge = document.getElementById('campAutoCloseBadge');
+      window.__campAutoTimer = setInterval(() => {
+        remaining -= 1;
+        if (badge && remaining > 0) {
+          badge.textContent = `Closing in ${remaining}s`;
+        }
+        if (remaining <= 0) {
+          closeCampModal();
+        }
+      }, 1000);
+    })();
 
     // Show/Hide Back to Top Button on scroll
     window.addEventListener('scroll', function() {
