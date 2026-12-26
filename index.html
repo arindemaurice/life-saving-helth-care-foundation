@@ -133,14 +133,18 @@
             Free health checkups, dental screening, general consultations, and child wellness reviews at Life Saving Medical Center.
           </p>
 
-          <!-- Live Calendar & Clock -->
-          <div class="bg-teal-50 border border-teal-100 rounded-2xl p-3 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-teal-900 text-white flex items-center justify-center shrink-0">
-              <i class="fas fa-calendar-day text-sm"></i>
+          <!-- Live Calendar & Clock (Embedded Visual Month Grid + Live Time) -->
+          <div class="bg-teal-50 border border-teal-100 rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-teal-800 text-[10px] font-bold uppercase tracking-wider">
+                <i class="fas fa-clock"></i> Live Time &amp; Date
+              </div>
+              <div class="live-clock text-lg font-mono font-extrabold text-teal-950">--:--:--</div>
+              <div class="live-date text-[11px] font-semibold text-teal-700">Loading date...</div>
             </div>
-            <div class="min-w-0">
-              <div id="liveModalCalendar" class="text-xs font-bold text-teal-950 truncate">Loading date...</div>
-              <div id="liveModalClock" class="text-xs font-mono font-semibold text-teal-700">--:--:--</div>
+            <div class="bg-white rounded-xl p-2 border border-teal-100">
+              <div class="live-cal-header text-[10px] font-bold text-teal-900 text-center mb-1">Month YYYY</div>
+              <div class="live-cal-grid grid grid-cols-7 gap-0.5 text-[9px] text-center"></div>
             </div>
           </div>
 
@@ -515,6 +519,21 @@
               </a>
             </div>
           </div>
+
+          <!-- Embedded Live Time, Date & Calendar Widget -->
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 grid sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-teal-300 mb-1">
+                <i class="fas fa-clock mr-1"></i> Live Time &amp; Date
+              </div>
+              <div class="live-clock text-xl font-mono font-extrabold text-white">--:--:--</div>
+              <div class="live-date text-xs text-teal-200 mt-0.5">Loading date...</div>
+            </div>
+            <div class="bg-white text-slate-900 rounded-xl p-2.5 shadow-sm">
+              <div class="live-cal-header text-[11px] font-bold text-teal-900 text-center mb-1.5">Month YYYY</div>
+              <div class="live-cal-grid grid grid-cols-7 gap-0.5 text-[10px] text-center"></div>
+            </div>
+          </div>
         </div>
         <div class="space-y-4">
           <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/15">
@@ -558,7 +577,7 @@
 
   <!-- Footer -->
   <footer class="bg-gray-950 text-white py-6 text-center text-xs px-4">
-    <p>&copy; 2026 Life Saving Medical Center / Lifesaving Health Care Foundation (LHCF). All rights reserved.</p>
+    <p>&copy; 2027 Life Saving Medical Center / Lifesaving Health Care Foundation (LHCF). All rights reserved.</p>
   </footer>
 
   <!-- Back to Top Floating Arrow Button -->
@@ -772,24 +791,61 @@
       clearInterval(window.__campAutoTimer);
     }
 
+    function renderLiveCalendars(now) {
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const today = now.getDate();
+      const monthTitle = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+      let cellsHtml = dayLabels
+        .map((d) => `<span class="font-bold text-slate-400 py-0.5">${d}</span>`)
+        .join('');
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += '<span></span>';
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = day === today;
+        cellsHtml += `<span class="py-0.5 rounded-md ${
+          isToday ? 'bg-teal-800 text-white font-bold' : 'text-slate-700'
+        }">${day}</span>`;
+      }
+
+      document.querySelectorAll('.live-cal-header').forEach((el) => {
+        el.textContent = monthTitle;
+      });
+      document.querySelectorAll('.live-cal-grid').forEach((el) => {
+        el.innerHTML = cellsHtml;
+      });
+    }
+
+    let lastRenderedDay = -1;
     function updateLiveModalClock() {
       const now = new Date();
-      const calEl = document.getElementById('liveModalCalendar');
-      const clkEl = document.getElementById('liveModalClock');
-      if (calEl) {
-        calEl.textContent = now.toLocaleDateString(undefined, {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        });
-      }
-      if (clkEl) {
-        clkEl.textContent = now.toLocaleTimeString(undefined, {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        });
+      const dateStr = now.toLocaleDateString(undefined, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+      const timeStr = now.toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+
+      document.querySelectorAll('.live-date').forEach((el) => {
+        el.textContent = dateStr;
+      });
+      document.querySelectorAll('.live-clock').forEach((el) => {
+        el.textContent = timeStr;
+      });
+
+      if (now.getDate() !== lastRenderedDay) {
+        lastRenderedDay = now.getDate();
+        renderLiveCalendars(now);
       }
     }
 
