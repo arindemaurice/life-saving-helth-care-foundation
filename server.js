@@ -16,10 +16,8 @@ if (!ADMIN_PASSWORD) {
 const activeTokens = new Set();
 
 const ROHOPAY_API_BASE = 'https://api.rohopay.com/api/v1';
-const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY;
-if (!ROHOPAY_API_KEY) {
-  throw new Error('Missing required ROHOPAY_API_KEY environment variable. Add your live RohoPay key in the hosting environment settings.');
-}
+// Payments remain unavailable until the live provider credentials are configured.
+const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY || '';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -185,6 +183,10 @@ function isAuthorizedAdmin(req) {
 }
 
 async function handleRohoPayProxy(req, res, urlPath) {
+  if (!ROHOPAY_API_KEY) {
+    sendJson(res, 503, { success: false, message: 'Payments are temporarily unavailable while the payment provider account is being approved.' });
+    return;
+  }
   try {
     if (req.method === 'POST' && urlPath === '/api/rohopay/collect') {
       const rawBody = await readRequestBody(req, 1024 * 1024);
