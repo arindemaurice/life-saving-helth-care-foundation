@@ -9,13 +9,17 @@ const DATA_DIR = path.join(ROOT_DIR, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'site-data.json');
 const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) {
+  throw new Error('Missing required ADMIN_PASSWORD environment variable.');
+}
 const activeTokens = new Set();
 
 const ROHOPAY_API_BASE = 'https://api.rohopay.com/api/v1';
-const ROHOPAY_API_KEY =
-  process.env.ROHOPAY_API_KEY ||
-  'test_bdd497a1f0af242f8b215646b9024a83715e844ef3e7dd940f0293b129e6b2c3';
+const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY;
+if (!ROHOPAY_API_KEY) {
+  throw new Error('Missing required ROHOPAY_API_KEY environment variable. Add your live RohoPay key in the hosting environment settings.');
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
