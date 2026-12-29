@@ -3,20 +3,14 @@
  * Project ID: 770f4fa9-913c-47ef-b1ae-816639f63198
  */
 const ROHOPAY_CONFIG = {
+  // All payment requests must go through the server so the live API key
+  // stays private in the hosting provider's environment variables.
   proxyBaseUrl: '/api/rohopay',
-  apiBaseUrl: 'https://api.rohopay.com/api/v1',
-  projectId: '770f4fa9-913c-47ef-b1ae-816639f63198',
-  apiKey: 'test_bdd497a1f0af242f8b215646b9024a83715e844ef3e7dd940f0293b129e6b2c3',
   currency: 'UGX',
 };
 
 function getRohoPayEndpoint(path) {
-  const isHttpServer =
-    typeof window !== 'undefined' &&
-    (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-  return isHttpServer
-    ? `${ROHOPAY_CONFIG.proxyBaseUrl}${path}`
-    : `${ROHOPAY_CONFIG.apiBaseUrl}${path}`;
+  return `${ROHOPAY_CONFIG.proxyBaseUrl}${path}`;
 }
 
 /**
@@ -65,7 +59,6 @@ async function rohopayCollect({ phone, amount, description }) {
     response = await fetch(getRohoPayEndpoint('/collect'), {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${ROHOPAY_CONFIG.apiKey}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Idempotency-Key': createIdempotencyKey(),
@@ -104,7 +97,6 @@ async function rohopayGetTransaction(reference) {
     {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${ROHOPAY_CONFIG.apiKey}`,
         'Accept': 'application/json',
       },
     }
