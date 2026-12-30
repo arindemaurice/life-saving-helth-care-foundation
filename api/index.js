@@ -6,7 +6,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || '';
 const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY || '';
 const BUCKET = 'site-media';
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
 function send(res, status, payload) {
   res.status(status).json(payload);
