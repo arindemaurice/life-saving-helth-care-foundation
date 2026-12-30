@@ -157,7 +157,8 @@ async function handleRohoPay(req, res, pathname) {
 }
 module.exports = async function handler(req, res) {
   try {
-    const pathname = new URL(req.url, 'https://vercel.invalid').pathname;
+    const requestUrl = new URL(req.url, 'https://vercel.invalid');
+    const pathname = requestUrl.searchParams.get('route') ? '/api/' + requestUrl.searchParams.get('route') : requestUrl.pathname;
     if (!configReady()) return fail(res, 500, 'Server configuration is incomplete. Check the required Vercel environment variables.');
     if (pathname.startsWith('/api/rohopay/')) return await handleRohoPay(req, res, pathname);
     if (req.method === 'GET' && pathname === '/api/site-data') {
