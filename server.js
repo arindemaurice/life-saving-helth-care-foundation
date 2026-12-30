@@ -8,6 +8,26 @@ const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'site-data.json');
 const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
+const PUBLIC_HTML_FILES = new Set([
+  'index.html',
+  'about.html',
+  'admin.html',
+  'blog.html',
+  'donate.html',
+  'insurance.html',
+]);
+const PUBLIC_ASSET_ROOT_FILES = new Set([
+  'back.jpg',
+  'life logo.jpg',
+  'outreach vid.mp4',
+  'rohopay.js',
+  'site.js',
+  'styles.css',
+]);
+const PUBLIC_ASSET_DIRS = new Set(['audio', 'images', 'uploads']);
+const PAYMENT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const PAYMENT_RATE_LIMIT_MAX = 10;
+const paymentRequestLog = new Map();
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 if (!ADMIN_PASSWORD) {
@@ -189,7 +209,55 @@ async function handleRohoPayProxy(req, res, urlPath) {
   }
   try {
     if (req.method === 'POST' && urlPath === '/api/rohopay/collect') {
-      const rawBody = await readRequestBody(req, 1024 * 1024);
+      const rawBody = await readRequestBody(req, 64 * 1024);
+      let body;
+      try {
+        body = JSON.parse(rawBody || '{}');
+      } catch {
+        sendJson(res, 400, { success: false, message: 'Invalid JSON payment request.' });
+        return;
+      }
+      const phoneDigits = String(body.phone || '').replace(/\D/g, '');
+      const phone = phoneDigits.startsWith('0') && phoneDigits.length >= 10
+        ? '256' + phoneDigits.slice(1)
+        : phoneDigits;
+      if (!/^256\d{9}$/.test(phone)) {
+        sendJson(res, 400, { success: false, message: 'Please enter a valid Ugandan mobile number.' });
+        return;
+      }
+      const amount = Number(body.amount);
+      if (!Number.isInteger(amount) || amount < 500 || amount > 10000000) {
+        sendJson(res, 400, { success: false, message: 'Amount must be a whole number between UGX 500 and UGX 10,000,000.' });
+        return;
+      }
+      if (String(body.currency || 'UGX').toUpperCase() !== 'UGX') {
+        sendJson(res, 400, { success: false, message: 'Only UGX payments are accepted.' });
+        return;
+      }
+      const description = String(body.description || 'Life Saving Health Care Foundation Payment').trim().slice(0, 160);
+
+      const now = Date.now();
+      for (const [ip, times] of paymentRequestLog.entries()) {
+        const activeTimes = times.filter((time) => now - time < PAYMENT_RATE_LIMIT_WINDOW_MS);
+        if (activeTimes.length) {
+          paymentRequestLog.set(ip, activeTimes);
+        } else {
+          paymentRequestLog.delete(ip);
+        }
+      }
+      if (paymentRequestLog.size >= 10000) {
+        sendJson(res, 429, { success: false, message: 'Payment service is temporarily busy. Please try again shortly.' });
+        return;
+      }
+      const clientIp = req.socket.remoteAddress || 'unknown';
+      const requestTimes = (paymentRequestLog.get(clientIp) || []).filter((time) => now - time < PAYMENT_RATE_LIMIT_WINDOW_MS);
+      if (requestTimes.length >= PAYMENT_RATE_LIMIT_MAX) {
+        sendJson(res, 429, { success: false, message: 'Too many payment requests. Please try again shortly.' });
+        return;
+      }
+      requestTimes.push(now);
+      paymentRequestLog.set(clientIp, requestTimes);
+
       const idempotencyKey = req.headers['idempotency-key'] || crypto.randomUUID();
       const upstream = await fetch(`${ROHOPAY_API_BASE}/collect`, {
         method: 'POST',
@@ -199,7 +267,12 @@ async function handleRohoPayProxy(req, res, urlPath) {
           'Accept': 'application/json',
           'Idempotency-Key': String(idempotencyKey),
         },
-        body: rawBody,
+        body: JSON.stringify({
+          phone,
+          amount,
+          currency: 'UGX',
+          description,
+        }),
       });
       const text = await upstream.text();
       res.writeHead(upstream.status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -457,12 +530,37 @@ async function handleApiRequest(req, res, urlPath) {
 }
 
 function handleStaticFile(req, res, urlPath) {
-  const cleanPath = decodeURIComponent(urlPath.split('?')[0]);
+  let cleanPath;
+  try {
+    cleanPath = decodeURIComponent(urlPath.split('?')[0]);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.end('Bad Request');
+    return;
+  }
   const relativePath = cleanPath === '/' ? 'index.html' : cleanPath.replace(/^\/+/, '');
-  const fullPath = path.resolve(ROOT_DIR, relativePath);
+  if (relativePath.includes('\\') || relativePath.split(/[\\/]/).includes('..')) {
+    res.writeHead(403, { 'X-Content-Type-Options': 'nosniff' });
+    res.end('Forbidden');
+    return;
+  }
+  const normalizedRelative = path.normalize(relativePath).replace(/\\/g, '/');
+  const isPublicRootFile =
+    PUBLIC_HTML_FILES.has(normalizedRelative) ||
+    PUBLIC_ASSET_ROOT_FILES.has(normalizedRelative);
+  const isPublicAsset = Array.from(PUBLIC_ASSET_DIRS).some((dir) =>
+    normalizedRelative === dir || normalizedRelative.startsWith(dir + '/')
+  );
+  if (!isPublicRootFile && !isPublicAsset) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.end('Not Found');
+    return;
+  }
 
-  if (!fullPath.startsWith(ROOT_DIR)) {
-    res.writeHead(403);
+  const fullPath = path.resolve(ROOT_DIR, relativePath);
+  const publicBoundary = ROOT_DIR + path.sep;
+  if (fullPath !== path.join(ROOT_DIR, 'index.html') && !fullPath.startsWith(publicBoundary)) {
+    res.writeHead(403, { 'X-Content-Type-Options': 'nosniff' });
     res.end('Forbidden');
     return;
   }

@@ -33,7 +33,7 @@ Official web platform for **Life Saving Medical Center (Wakiso, Uganda)** featur
    - Insurance Programme: `http://localhost:8000/insurance.html`
    - Community Blog & Gallery: `http://localhost:8000/blog.html`
    - Donate: `http://localhost:8000/donate.html`
-   - **Admin Portal**: `http://localhost:8000/admin.html` (default local password: `admin123`)
+   - **Admin Portal**: `http://localhost:8000/admin.html` (set `ADMIN_PASSWORD` before starting)
 
 ---
 
@@ -44,8 +44,8 @@ Before publishing to production, set these environment variables on your hosting
 | Variable | Description | Default (Local Dev) |
 | --- | --- | --- |
 | `PORT` | Port the HTTP server listens on | `8000` |
-| `ADMIN_PASSWORD` | Password for `/admin.html` | `admin123` |
-| `ROHOPAY_API_KEY` | Your RohoPay `live_` or `test_` secret API key | Sandbox `test_` key |
+| `ADMIN_PASSWORD` | Required strong password for `/admin.html` | None (server refuses to start) |
+| `ROHOPAY_API_KEY` | Your RohoPay `live_` or `test_` secret API key | None (payments remain unavailable) |
 
 > **RohoPay Testing:** In sandbox (`test_` key) mode, use phone number `256111777771` (or `0111777771`) to simulate a successful Mobile Money payment. Switch `ROHOPAY_API_KEY` to your `live_` key before accepting real payments.
 
