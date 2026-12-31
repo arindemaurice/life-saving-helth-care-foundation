@@ -25,6 +25,7 @@ const PUBLIC_ASSET_ROOT_FILES = new Set([
   'rohopay.js',
   'site.js',
   'styles.css',
+  'tailwind.generated.css',
 ]);
 const PUBLIC_ASSET_DIRS = new Set(['audio', 'images', 'uploads']);
 const PAYMENT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
