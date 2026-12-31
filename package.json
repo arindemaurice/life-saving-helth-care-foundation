@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"
+  },
+  "resolutions": {
+    "caniuse-lite": "1.0.30001835"
   }
 }
