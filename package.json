@@ -8,12 +8,10 @@
   "scripts": {
     "build": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify",
     "start": "node server.js",
-    "postinstall": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify"
+    "postinstall": "npx update-browserslist-db@latest && tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify",
+    "update:browserslist": "npx update-browserslist-db@latest"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"
-  },
-  "resolutions": {
-    "caniuse-lite": "1.0.30001835"
   }
 }
