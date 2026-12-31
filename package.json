@@ -4,5 +4,12 @@
   "private": true,
   "engines": {
     "node": ">=20"
+  },
+  "scripts": {
+    "build": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
   }
 }
