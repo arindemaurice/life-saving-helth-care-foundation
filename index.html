@@ -55,10 +55,57 @@
     #backToTop:hover {
       transform: translateY(-3px);
     }
+
+    /* New Year greeting banner */
+    .new-year-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(110deg, #064e3b, #0f766e 55%, #134e4a);
+      color: #fff;
+      isolation: isolate;
+    }
+    .new-year-banner::before,
+    .new-year-banner::after {
+      content: "✦";
+      position: absolute;
+      color: rgba(255,255,255,.18);
+      font-size: 3rem;
+      z-index: -1;
+      animation: newYearFloat 5s ease-in-out infinite alternate;
+    }
+    .new-year-banner::before { left: 7%; top: 4px; }
+    .new-year-banner::after { right: 9%; bottom: -12px; animation-delay: 1.5s; }
+    .new-year-banner .new-year-title {
+      background: linear-gradient(90deg, #fde68a, #fff, #fcd34d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    @keyframes newYearFloat {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(-10px) rotate(18deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .new-year-banner::before, .new-year-banner::after { animation: none; }
+    }
+
   </style>
 </head>
 <body class="bg-gray-50 text-gray-800 overflow-x-hidden w-full">
 
+
+  <!-- New Year 2027 greeting -->
+  <section id="newYearGreeting" class="new-year-banner px-4 py-5 sm:py-6 text-center" aria-label="New Year 2027 greeting">
+    <div class="max-w-4xl mx-auto">
+      <p class="text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase text-teal-100 mb-2">A new year. A renewed hope.</p>
+      <h2 class="new-year-title text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Happy New Year 2027! 🎉</h2>
+      <p class="mt-3 text-sm sm:text-base md:text-lg text-white/95 leading-relaxed">
+        To all our visitors, patients, partners, friends and families: thank you for being part of our journey.
+        May this year bring you good health, peace, happiness and endless possibilities.
+      </p>
+      <p class="mt-3 text-sm font-semibold text-amber-200">With love and best wishes — Life Saving Healthcare Foundation</p>
+    </div>
+  </section>
 
   <!-- Navigation Bar -->
   <nav class="bg-white/95 backdrop-blur-md shadow sticky top-0 z-50">
