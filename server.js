@@ -15,6 +15,8 @@ const PUBLIC_HTML_FILES = new Set([
   'blog.html',
   'donate.html',
   'insurance.html',
+  'sitemap.xml',
+  'robots.txt',
 ]);
 const PUBLIC_ASSET_ROOT_FILES = new Set([
   'back.jpg',
@@ -44,6 +46,8 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
