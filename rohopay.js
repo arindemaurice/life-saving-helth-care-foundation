@@ -43,7 +43,7 @@ function createIdempotencyKey() {
  * @param {number} params.amount - Amount in UGX
  * @param {string} params.description - Payment description
  */
-async function rohopayCollect({ phone, amount, description }) {
+async function rohopayCollect({ phone, amount, description, paymentType, customerName, serviceDate }) {
   const normalizedPhone = normalizePhoneNumber(phone);
   if (!normalizedPhone || normalizedPhone.length < 10) {
     throw new Error('Please enter a valid phone number (e.g. 07XXXXXXXX or 2567XXXXXXXX).');
@@ -68,6 +68,9 @@ async function rohopayCollect({ phone, amount, description }) {
         amount: numericAmount,
         currency: ROHOPAY_CONFIG.currency,
         description: description || 'Life Saving Health Care Foundation Payment',
+        paymentType: paymentType || 'donation',
+        customerName: customerName || '',
+        serviceDate: serviceDate || '',
       }),
     });
   } catch (err) {
