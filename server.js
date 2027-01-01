@@ -455,7 +455,41 @@ async function handleApiRequest(req, res, urlPath) {
       }
 
       if (req.method === 'GET' && urlPath === '/api/admin/overview') {
-        sendJson(res, 200, { success: true, data: readSiteData() });
+        const data = readSiteData();
+        let paymentInquiries = [];
+        if (databasePool) {
+          try {
+            await ensurePaymentTable();
+            const result = await databasePool.query(
+              `SELECT id, provider_reference, payment_type, customer_name, phone, amount_ugx, currency, description, service_date, status, created_at, paid_at
+               FROM payment_transactions
+               ORDER BY created_at DESC
+               LIMIT 200`
+            );
+            paymentInquiries = result.rows.map((payment) => ({
+              id: `payment-${payment.id}`,
+              isPayment: true,
+              name: payment.customer_name || 'Customer',
+              contact: payment.phone || '',
+              subject: `Payment — ${payment.payment_type}`,
+              message: [
+                `Amount: ${payment.currency || 'UGX'} ${Number(payment.amount_ugx).toLocaleString('en-UG')}`,
+                payment.description || '',
+                payment.service_date ? `Appointment date: ${payment.service_date}` : '',
+                `RohoPay reference: ${payment.provider_reference}`
+              ].filter(Boolean).join(' | '),
+              reference: payment.provider_reference,
+              paymentType: payment.payment_type,
+              paymentStatus: payment.status,
+              status: payment.status === 'successful' ? 'paid' : payment.status,
+              createdAt: payment.paid_at || payment.created_at
+            }));
+          } catch (paymentReadError) {
+            console.error('Could not load payment inquiries for admin:', paymentReadError.message);
+          }
+        }
+        data.inquiries = [...paymentInquiries, ...data.inquiries].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        sendJson(res, 200, { success: true, data });
         return;
       }
 
