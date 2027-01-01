@@ -32,7 +32,8 @@ const PUBLIC_ASSET_DIRS = new Set(['audio', 'images', 'uploads']);
 const PAYMENT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const PAYMENT_RATE_LIMIT_MAX = 10;
 const paymentRequestLog = new Map();
-const databasePool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 }) : null;
+const DATABASE_CONNECTION_STRING = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRESQL_URL || '';
+const databasePool = DATABASE_CONNECTION_STRING ? new Pool({ connectionString: DATABASE_CONNECTION_STRING, ssl: { rejectUnauthorized: false }, max: 5 }) : null;
 let paymentTableReady;
 function ensurePaymentTable() {
   if (!databasePool) throw new Error('Payment database is not configured.');
@@ -74,7 +75,7 @@ const activeTokens = new Set();
 
 const ROHOPAY_API_BASE = 'https://api.rohopay.com/api/v1';
 // Payments remain unavailable until the live provider credentials are configured.
-const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY || '';
+const ROHOPAY_API_KEY = process.env.ROHOPAY_API_KEY || process.env.ROHOPAY_TEST_API_KEY || process.env.ROHOPAY_SECRET_KEY || '';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
