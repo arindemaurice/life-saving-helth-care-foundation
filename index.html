@@ -702,6 +702,9 @@
           phone,
           amount,
           description: `Booking: ${serviceLabel} (${date}) - ${name}`,
+          paymentType: 'appointment',
+          customerName: name,
+          serviceDate: date,
         });
 
         document.getElementById('bookPayForm').classList.add('hidden');
