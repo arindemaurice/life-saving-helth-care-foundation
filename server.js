@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 8000;
 const ROOT_DIR = __dirname;
@@ -31,6 +32,39 @@ const PUBLIC_ASSET_DIRS = new Set(['audio', 'images', 'uploads']);
 const PAYMENT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const PAYMENT_RATE_LIMIT_MAX = 10;
 const paymentRequestLog = new Map();
+const databasePool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 }) : null;
+let paymentTableReady;
+function ensurePaymentTable() {
+  if (!databasePool) throw new Error('Payment database is not configured.');
+  if (!paymentTableReady) paymentTableReady = databasePool.query(`
+    CREATE TABLE IF NOT EXISTS payment_transactions (
+      id BIGSERIAL PRIMARY KEY,
+      provider_reference TEXT UNIQUE NOT NULL,
+      payment_type TEXT NOT NULL CHECK (payment_type IN ('donation','insurance','appointment')),
+      customer_name TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL,
+      amount_ugx INTEGER NOT NULL,
+      currency TEXT NOT NULL DEFAULT 'UGX',
+      description TEXT NOT NULL DEFAULT '',
+      service_date TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','successful','failed')),
+      provider_response JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      paid_at TIMESTAMPTZ
+    )
+  `);
+  return paymentTableReady;
+}
+function normalizedPaymentStatus(value) {
+  const status = String(value || '').toLowerCase();
+  if (['successful','success','completed','paid'].includes(status)) return 'successful';
+  if (['failed','cancelled','canceled','rejected','expired'].includes(status)) return 'failed';
+  return 'pending';
+}
+function providerReference(data) {
+  return data?.reference || data?.transaction_reference || data?.transactionReference || data?.transaction_id || data?.id || data?.data?.reference || data?.data?.transaction_id || '';
+}
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 if (!ADMIN_PASSWORD) {
@@ -240,6 +274,14 @@ async function handleRohoPayProxy(req, res, urlPath) {
         return;
       }
       const description = String(body.description || 'Life Saving Health Care Foundation Payment').trim().slice(0, 160);
+      const paymentType = String(body.paymentType || 'donation').toLowerCase();
+      const customerName = String(body.customerName || '').trim().slice(0, 100);
+      const serviceDate = String(body.serviceDate || '').trim().slice(0, 40);
+      if (!['donation', 'insurance', 'appointment'].includes(paymentType)) {
+        sendJson(res, 400, { success: false, message: 'Invalid payment category.' });
+        return;
+      }
+      await ensurePaymentTable();
 
       const now = Date.now();
       for (const [ip, times] of paymentRequestLog.entries()) {
@@ -280,6 +322,23 @@ async function handleRohoPayProxy(req, res, urlPath) {
         }),
       });
       const text = await upstream.text();
+      let providerPayload = {};
+      try { providerPayload = JSON.parse(text || '{}'); } catch { providerPayload = { message: 'Unparseable provider response' }; }
+      if (upstream.ok) {
+        const data = providerPayload.data || providerPayload;
+        const reference = providerReference(data);
+        if (reference) {
+          const safeResponse = { success: providerPayload.success, status: data.status || providerPayload.status || 'pending', reference };
+          await databasePool.query(
+            `INSERT INTO payment_transactions (provider_reference, payment_type, customer_name, phone, amount_ugx, description, service_date, status, provider_response, paid_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='successful' THEN NOW() ELSE NULL END)
+             ON CONFLICT (provider_reference) DO UPDATE SET updated_at=NOW(), provider_response=EXCLUDED.provider_response`,
+            [String(reference), paymentType, customerName, phone, amount, description, serviceDate, normalizedPaymentStatus(data.status || providerPayload.status), JSON.stringify(safeResponse)]
+          );
+        } else {
+          console.error('RohoPay accepted collection but returned no transaction reference; payment was not recorded.');
+        }
+      }
       res.writeHead(upstream.status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(text);
       return;
@@ -302,6 +361,20 @@ async function handleRohoPayProxy(req, res, urlPath) {
         }
       );
       const text = await upstream.text();
+      if (upstream.ok) {
+        try {
+          const payload = JSON.parse(text || '{}');
+          const data = payload.data || payload;
+          const status = normalizedPaymentStatus(data.status || payload.status);
+          await ensurePaymentTable();
+          await databasePool.query(
+            `UPDATE payment_transactions SET status=$1, updated_at=NOW(), paid_at=CASE WHEN $1='successful' THEN COALESCE(paid_at,NOW()) ELSE paid_at END, provider_response=$2::jsonb WHERE provider_reference=$3`,
+            [status, JSON.stringify({ status: data.status || payload.status || 'pending', reference: String(reference) }), String(decodeURIComponent(reference))]
+          );
+        } catch (dbErr) {
+          console.error('Could not update payment status in database:', dbErr.message);
+        }
+      }
       res.writeHead(upstream.status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(text);
       return;
