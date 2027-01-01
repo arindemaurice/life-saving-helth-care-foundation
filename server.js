@@ -184,6 +184,48 @@ function writeSiteData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
 }
 
+function upsertPaymentInquiry(payment) {
+  const data = readSiteData();
+  const existing = data.inquiries.find((item) => item.isPayment && item.reference === payment.reference);
+  const inquiry = {
+    id: existing?.id || `payment-${crypto.createHash('sha256').update(String(payment.reference)).digest('hex').slice(0, 20)}`,
+    isPayment: true,
+    name: payment.customerName || existing?.name || 'Customer',
+    contact: payment.phone || existing?.contact || '',
+    subject: `Payment — ${payment.paymentType || existing?.paymentType || 'donation'}`,
+    message: [
+      `Amount: UGX ${Number(payment.amount ?? existing?.amount ?? 0).toLocaleString('en-UG')}`,
+      payment.description || existing?.description || '',
+      payment.serviceDate || existing?.serviceDate ? `Service date: ${payment.serviceDate || existing?.serviceDate}` : '',
+      `RohoPay reference: ${String(payment.reference)}`
+    ].filter(Boolean).join(' | '),
+    reference: String(payment.reference),
+    paymentType: payment.paymentType || existing?.paymentType || 'donation',
+    amount: Number(payment.amount ?? existing?.amount ?? 0),
+    description: payment.description || existing?.description || '',
+    serviceDate: payment.serviceDate || existing?.serviceDate || '',
+    paymentStatus: payment.status || existing?.paymentStatus || 'pending',
+    status: (payment.status || existing?.paymentStatus) === 'successful' ? 'paid' : (payment.status || existing?.paymentStatus || 'pending'),
+    createdAt: existing?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  if (existing) Object.assign(existing, inquiry);
+  else data.inquiries.unshift(inquiry);
+  writeSiteData(data);
+}
+
+function updatePaymentInquiryStatus(reference, status) {
+  const data = readSiteData();
+  const item = data.inquiries.find((entry) => entry.isPayment && entry.reference === String(reference));
+  if (item) {
+    item.paymentStatus = status;
+    item.status = status === 'successful' ? 'paid' : status;
+    item.updatedAt = new Date().toISOString();
+    if (status === 'successful') item.paidAt = item.updatedAt;
+    writeSiteData(data);
+  }
+}
+
 function saveBase64Image(dataUrl, prefix = 'img') {
   if (!dataUrl || typeof dataUrl !== 'string') return '';
   if (!dataUrl.startsWith('data:image/')) {
@@ -327,6 +369,8 @@ async function handleRohoPayProxy(req, res, urlPath) {
         const data = providerPayload.data || providerPayload;
         const reference = providerReference(data);
         if (reference) {
+          const initialStatus = normalizedPaymentStatus(data.status || providerPayload.status);
+          upsertPaymentInquiry({ reference, paymentType, customerName, phone, amount, description, serviceDate, status: initialStatus });
           const safeResponse = { success: providerPayload.success, status: data.status || providerPayload.status || 'pending', reference };
           if (databasePool) {
             try {
@@ -372,6 +416,7 @@ async function handleRohoPayProxy(req, res, urlPath) {
           const payload = JSON.parse(text || '{}');
           const data = payload.data || payload;
           const status = normalizedPaymentStatus(data.status || payload.status);
+          updatePaymentInquiryStatus(reference, status);
           if (databasePool) {
             await ensurePaymentTable();
             await databasePool.query(
@@ -488,7 +533,10 @@ async function handleApiRequest(req, res, urlPath) {
             console.error('Could not load payment inquiries for admin:', paymentReadError.message);
           }
         }
-        data.inquiries = [...paymentInquiries, ...data.inquiries].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        const paymentRefs = new Set(paymentInquiries.map((item) => item.reference));
+        const fallbackPayments = data.inquiries.filter((item) => item.isPayment && !paymentRefs.has(item.reference));
+        const ordinaryInquiries = data.inquiries.filter((item) => !item.isPayment);
+        data.inquiries = [...paymentInquiries, ...fallbackPayments, ...ordinaryInquiries].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
         sendJson(res, 200, { success: true, data });
         return;
       }
