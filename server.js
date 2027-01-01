@@ -55,7 +55,7 @@ function ensurePaymentTable() {
       paid_at TIMESTAMPTZ
     )
   `);
-  return paymentTableReady;
+  return paymentTableReady.catch((err) => { paymentTableReady = null; throw err; });
 }
 function normalizedPaymentStatus(value) {
   const status = String(value || '').toLowerCase();
@@ -282,8 +282,6 @@ async function handleRohoPayProxy(req, res, urlPath) {
         sendJson(res, 400, { success: false, message: 'Invalid payment category.' });
         return;
       }
-      await ensurePaymentTable();
-
       const now = Date.now();
       for (const [ip, times] of paymentRequestLog.entries()) {
         const activeTimes = times.filter((time) => now - time < PAYMENT_RATE_LIMIT_WINDOW_MS);
@@ -330,12 +328,19 @@ async function handleRohoPayProxy(req, res, urlPath) {
         const reference = providerReference(data);
         if (reference) {
           const safeResponse = { success: providerPayload.success, status: data.status || providerPayload.status || 'pending', reference };
-          await databasePool.query(
-            `INSERT INTO payment_transactions (provider_reference, payment_type, customer_name, phone, amount_ugx, description, service_date, status, provider_response, paid_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='successful' THEN NOW() ELSE NULL END)
-             ON CONFLICT (provider_reference) DO UPDATE SET updated_at=NOW(), provider_response=EXCLUDED.provider_response`,
-            [String(reference), paymentType, customerName, phone, amount, description, serviceDate, normalizedPaymentStatus(data.status || providerPayload.status), JSON.stringify(safeResponse)]
-          );
+          if (databasePool) {
+            try {
+              await ensurePaymentTable();
+              await databasePool.query(
+                `INSERT INTO payment_transactions (provider_reference, payment_type, customer_name, phone, amount_ugx, description, service_date, status, provider_response, paid_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='successful' THEN NOW() ELSE NULL END)
+                 ON CONFLICT (provider_reference) DO UPDATE SET updated_at=NOW(), provider_response=EXCLUDED.provider_response`,
+                [String(reference), paymentType, customerName, phone, amount, description, serviceDate, normalizedPaymentStatus(data.status || providerPayload.status), JSON.stringify(safeResponse)]
+              );
+            } catch (dbErr) {
+              console.error('Payment started with RohoPay, but Neon recording failed:', dbErr.message);
+            }
+          }
         } else {
           console.error('RohoPay accepted collection but returned no transaction reference; payment was not recorded.');
         }
@@ -367,11 +372,13 @@ async function handleRohoPayProxy(req, res, urlPath) {
           const payload = JSON.parse(text || '{}');
           const data = payload.data || payload;
           const status = normalizedPaymentStatus(data.status || payload.status);
-          await ensurePaymentTable();
-          await databasePool.query(
-            `UPDATE payment_transactions SET status=$1, updated_at=NOW(), paid_at=CASE WHEN $1='successful' THEN COALESCE(paid_at,NOW()) ELSE paid_at END, provider_response=$2::jsonb WHERE provider_reference=$3`,
-            [status, JSON.stringify({ status: data.status || payload.status || 'pending', reference: String(reference) }), String(decodeURIComponent(reference))]
-          );
+          if (databasePool) {
+            await ensurePaymentTable();
+            await databasePool.query(
+              `UPDATE payment_transactions SET status=$1, updated_at=NOW(), paid_at=CASE WHEN $1='successful' THEN COALESCE(paid_at,NOW()) ELSE paid_at END, provider_response=$2::jsonb WHERE provider_reference=$3`,
+              [status, JSON.stringify({ status: data.status || payload.status || 'pending', reference: String(reference) }), String(decodeURIComponent(reference))]
+            );
+          }
         } catch (dbErr) {
           console.error('Could not update payment status in database:', dbErr.message);
         }
