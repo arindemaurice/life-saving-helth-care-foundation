@@ -367,6 +367,8 @@
           phone,
           amount,
           description: `Community Insurance (${months} mo) - ${name}`,
+          paymentType: 'insurance',
+          customerName: name,
         });
 
         document.getElementById('insForm').classList.add('hidden');
