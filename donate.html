@@ -328,7 +328,8 @@
 
       try {
         const description = note ? `Donation: ${note}` : 'Donation to Life Saving Health Care Foundation';
-        const tx = await rohopayCollect({ phone, amount, description });
+        const donorName = document.getElementById('donationName')?.value.trim() || '';
+        const tx = await rohopayCollect({ phone, amount, description, paymentType: 'donation', customerName: donorName });
 
         document.getElementById('mmForm').classList.add('hidden');
         document.getElementById('mmSuccess').classList.remove('hidden');
